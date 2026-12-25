@@ -10,7 +10,6 @@ export interface CaseStudy {
   label: string;
   title: string;
   summary: string;
-  illustration: "dashboard" | "mobile" | "funnel";
   steps: CaseStep[];
   mistakes: string[];
 }
@@ -103,7 +102,6 @@ export const caseStudies: CaseStudy[] = [
     title: "Redesign Dashboard Analytics SaaS",
     summary:
       "Studi kasus produk B2B: menyederhanakan dashboard padat data agar tim non-teknis bisa mengambil keputusan cepat.",
-    illustration: "dashboard",
     steps: baseSteps({
       problem:
         "Pengguna kesulitan menemukan metrik penting karena dashboard menampilkan 30+ angka tanpa hierarki, sehingga keputusan jadi lambat.",
@@ -143,7 +141,6 @@ export const caseStudies: CaseStudy[] = [
     title: "Onboarding Aplikasi Keuangan Mobile",
     summary:
       "Studi kasus mobile: memangkas onboarding yang panjang agar user cepat merasakan nilai dan tidak berhenti di tengah jalan.",
-    illustration: "mobile",
     steps: baseSteps({
       problem:
         "Banyak user berhenti di onboarding 6 langkah sebelum sempat memakai fitur inti, sehingga banyak akun terdaftar tapi tidak aktif.",
@@ -183,7 +180,6 @@ export const caseStudies: CaseStudy[] = [
     title: "Optimasi Landing Page Konversi",
     summary:
       "Studi kasus conversion: meningkatkan kejelasan landing page agar pengunjung paham nilai dan terdorong mengambil aksi.",
-    illustration: "funnel",
     steps: baseSteps({
       problem:
         "Landing page menjelaskan banyak fitur tetapi pengunjung tidak paham manfaat utamanya, sehingga sedikit yang mendaftar.",

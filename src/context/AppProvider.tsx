@@ -8,8 +8,9 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { loadJSON, saveJSON, todayKey, daysBetween } from "@/lib/storage";
-import { curriculum } from "@/data/curriculum";
+import { loadJSON, saveJSON, todayKey } from "@/lib/storage";
+import type { ModuleMeta } from "@/lib/types";
+import { LESSONS_ADDED_IN_V2 } from "@/lib/legacy";
 
 type Theme = "light" | "dark";
 
@@ -18,6 +19,7 @@ interface DailyChecklistMap {
 }
 
 interface AppState {
+  modules: ModuleMeta[];
   theme: Theme;
   toggleTheme: () => void;
 
@@ -46,9 +48,19 @@ interface AppState {
 
 const AppContext = createContext<AppState | null>(null);
 
-const allLessonIds = curriculum.flatMap((m) => m.lessons.map((l) => l.id));
-
-export function AppProvider({ children }: { children: React.ReactNode }) {
+export function AppProvider({
+  modules,
+  children,
+}: {
+  modules: ModuleMeta[];
+  children: React.ReactNode;
+}) {
+  const allLessonIds = useMemo(
+    () => modules.flatMap((m) => m.lessons.map((l) => l.id)),
+    [modules],
+  );
+  /** Modul yang sudah terbuka sebelum materi v2 menambah lesson baru. */
+  const [keptOpen, setKeptOpen] = useState<string[]>([]);
   const [theme, setTheme] = useState<Theme>("light");
   const [completedLessons, setCompletedLessons] = useState<string[]>([]);
   const [lastOpenedModule, setLastOpenedModuleState] = useState<string | null>(
@@ -60,7 +72,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   // Hydrate from localStorage on mount
   useEffect(() => {
-    const storedTheme = loadJSON<Theme>("theme", "light");
     const prefersDark =
       typeof window !== "undefined" &&
       window.matchMedia &&
@@ -68,15 +79,32 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const initialTheme: Theme =
       (loadJSON<Theme | null>("theme", null) as Theme | null) ??
       (prefersDark ? "dark" : "light");
-    setTheme(storedTheme ?? initialTheme);
+    setTheme(initialTheme);
 
-    setCompletedLessons(loadJSON<string[]>("completedLessons", []));
+    const done = loadJSON<string[]>("completedLessons", []);
+    setCompletedLessons(done);
+
+    // Materi v2 menambah lesson baru. Modul yang dulu sudah terbuka tidak
+    // boleh terkunci lagi, jadi statusnya dicatat sekali di sini.
+    let kept = loadJSON<string[] | null>("keptOpen", null);
+    if (kept === null) {
+      kept = modules
+        .slice(1)
+        .filter((_, i) =>
+          modules[i].lessons.every(
+            (l) => LESSONS_ADDED_IN_V2.includes(l.id) || done.includes(l.id),
+          ),
+        )
+        .map((m) => m.id);
+      saveJSON("keptOpen", kept);
+    }
+    setKeptOpen(kept);
     setLastOpenedModuleState(loadJSON<string | null>("lastOpenedModule", null));
     const dc = loadJSON<DailyChecklistMap>("dailyChecklist", {});
     setDailyChecklist(dc);
     setStreak(loadJSON<number>("streak", 0));
     setHydrated(true);
-  }, []);
+  }, [modules]);
 
   // Apply theme class
   useEffect(() => {
@@ -163,8 +191,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           break;
         }
       }
-      // If anchor was today, count includes today. Good.
-      void daysBetween;
       return count;
     },
     [],
@@ -196,14 +222,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const moduleProgressPct = useCallback(
     (moduleId: string) => {
-      const mod = curriculum.find((m) => m.id === moduleId);
+      const mod = modules.find((m) => m.id === moduleId);
       if (!mod || mod.lessons.length === 0) return 0;
       const done = mod.lessons.filter((l) =>
         completedLessons.includes(l.id),
       ).length;
       return Math.round((done / mod.lessons.length) * 100);
     },
-    [completedLessons],
+    [completedLessons, modules],
   );
 
   const isModuleComplete = useCallback(
@@ -215,17 +241,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // or the previous module is fully complete.
   const isModuleUnlocked = useCallback(
     (moduleId: string) => {
-      const idx = curriculum.findIndex((m) => m.id === moduleId);
+      const idx = modules.findIndex((m) => m.id === moduleId);
       if (idx <= 0) return true;
       if (moduleProgressPct(moduleId) > 0) return true;
-      return isModuleComplete(curriculum[idx - 1].id);
+      if (keptOpen.includes(moduleId)) return true;
+      return isModuleComplete(modules[idx - 1].id);
     },
-    [moduleProgressPct, isModuleComplete],
+    [moduleProgressPct, isModuleComplete, keptOpen, modules],
   );
 
   const completedModules = useMemo(
-    () => curriculum.filter((m) => isModuleComplete(m.id)).map((m) => m.id),
-    [isModuleComplete],
+    () => modules.filter((m) => isModuleComplete(m.id)).map((m) => m.id),
+    [isModuleComplete, modules],
   );
 
   const totalLessons = allLessonIds.length;
@@ -235,9 +262,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       allLessonIds.includes(id),
     ).length;
     return Math.round((done / totalLessons) * 100);
-  }, [completedLessons, totalLessons]);
+  }, [completedLessons, totalLessons, allLessonIds]);
 
   const value: AppState = {
+    modules,
     theme,
     toggleTheme,
     completedLessons,

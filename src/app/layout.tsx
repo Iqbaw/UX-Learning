@@ -3,44 +3,50 @@ import { Poppins } from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "@/context/AppProvider";
 import { AppShell } from "@/components/AppShell";
+import { MotionRoot } from "@/components/MotionRoot";
+import { getModuleMeta } from "@/data/curriculum";
 
 const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
   display: "swap",
 });
 
+const title = "UX Mastery Lab: belajar UI/UX sampai paham alasannya";
+const description =
+  "Kurikulum UI/UX 12 bulan dalam bahasa sehari-hari. Lihat contoh sebelum dan sesudah, coba langsung di browser, lalu uji pemahamanmu. Tanpa login.";
+
 export const metadata: Metadata = {
-  title: "UX Mastery Lab — Belajar UI/UX Designer Profesional",
-  description:
-    "Belajar UI/UX dari nol sampai level internasional lewat kurikulum 12 bulan, playground interaktif, dan panduan portfolio. Tanpa login, progress tersimpan di perangkatmu.",
+  title,
+  description,
+  openGraph: { title, description, locale: "id_ID", type: "website" },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0B1020",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#eceef1" },
+    { media: "(prefers-color-scheme: dark)", color: "#131418" },
+  ],
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+const boot = `(function(){var c=document.documentElement.classList;c.add('js');try{var t=localStorage.getItem('uxlab:theme');if((t?JSON.parse(t):matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')==='dark')c.add('dark')}catch(e){}})()`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id" className={poppins.variable} suppressHydrationWarning>
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('uxlab:theme');var d=t?JSON.parse(t):(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(d==='dark')document.documentElement.classList.add('dark');}catch(e){}})();`,
-          }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: boot }} />
       </head>
-      <body className="antialiased">
-        <AppProvider>
+      <body>
+        <AppProvider modules={getModuleMeta()}>
           <AppShell>{children}</AppShell>
         </AppProvider>
+        <MotionRoot />
       </body>
     </html>
   );

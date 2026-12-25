@@ -1,223 +1,87 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { usePathname } from "next/navigation";
+import { flushSync } from "react-dom";
 import { useApp } from "@/context/AppProvider";
-import { curriculum } from "@/data/curriculum";
-import { SearchModal } from "@/components/SearchModal";
 import {
-  IconHome,
-  IconMap,
-  IconPlay,
-  IconFolder,
-  IconCalendar,
-  IconBook,
-  IconSearch,
-  IconSun,
-  IconMoon,
-  IconArrowRight,
-  IconMenu,
-  IconClose,
-  IconCheck,
-  IconLock,
+  IconHome, IconMap, IconPlay, IconFolder, IconCalendar, IconSearch, IconSun, IconMoon, IconArrowRight,
 } from "@/components/icons";
 
+const SearchModal = dynamic(() => import("@/components/SearchModal"), { ssr: false });
+
 const NAV = [
-  { href: "/", label: "Dashboard", icon: IconHome },
+  { href: "/dashboard", label: "Belajar", icon: IconHome },
   { href: "/curriculum", label: "Kurikulum", icon: IconMap },
   { href: "/playground", label: "Playground", icon: IconPlay },
   { href: "/portfolio", label: "Portfolio", icon: IconFolder },
-  { href: "/daily-plan", label: "Daily Plan", icon: IconCalendar },
-  { href: "/glossary", label: "Glosarium", icon: IconBook },
+  { href: "/daily-plan", label: "Rencana", icon: IconCalendar },
+  { href: "/glossary", label: "Glosarium", icon: null },
 ];
-
-const MOBILE_NAV = NAV.slice(0, 5);
 
 function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2.5 group">
-      <span className="relative grid place-items-center w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-violetx-500 shadow-glow">
-        <span className="absolute inset-0 rounded-xl bg-gradient-to-br from-brand-400 to-violetx-400 opacity-0 group-hover:opacity-100 transition-opacity" />
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="relative">
-          <path d="M4 18 L9 6 L12 14 L15 6 L20 18" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </span>
-      <span className="leading-tight">
-        <span className="block text-sm font-bold tracking-tight">UX Mastery Lab</span>
-        <span className="block text-[10px] text-muted">Belajar UI/UX Profesional</span>
-      </span>
+    <Link href="/" className="group flex min-h-[44px] items-center gap-3" aria-label="UX Mastery Lab, ke beranda">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <rect x="4" y="4" width="26" height="26" className="fill-accent" />
+        <path
+          d="M10 11v7a5 5 0 0 0 5 5h0a5 5 0 0 0 5-5v-7m0 12 5-6"
+          fill="none" stroke="#15161a" strokeWidth="3.4" strokeLinecap="square"
+          className="transition-transform duration-500 ease-out group-hover:-translate-y-0.5"
+        />
+        {[[1, 1], [27, 1], [1, 27], [27, 27]].map(([x, y]) => (
+          <rect key={`${x}${y}`} x={x} y={y} width="6" height="6" strokeWidth="1.6" className="fill-surface stroke-ink" />
+        ))}
+      </svg>
+      <span className="whitespace-nowrap text-[15px] font-bold tracking-tight">UX Mastery Lab</span>
     </Link>
-  );
-}
-
-function NavList({ onNavigate }: { onNavigate?: () => void }) {
-  const pathname = usePathname();
-  return (
-    <nav className="space-y-1" aria-label="Navigasi utama">
-      {NAV.map((item) => {
-        const active =
-          item.href === "/"
-            ? pathname === "/"
-            : pathname.startsWith(item.href);
-        const Icon = item.icon;
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={onNavigate}
-            className={`relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-              active
-                ? "text-white"
-                : "text-muted hover:text-current hover:bg-brand-500/5"
-            }`}
-          >
-            {active && (
-              <motion.span
-                layoutId="nav-active"
-                className="absolute inset-0 rounded-xl bg-gradient-to-r from-brand-600 to-violetx-600 shadow-glow"
-                transition={{ type: "spring", stiffness: 350, damping: 30 }}
-              />
-            )}
-            <Icon className="relative shrink-0" />
-            <span className="relative">{item.label}</span>
-          </Link>
-        );
-      })}
-    </nav>
-  );
-}
-
-function ModuleMiniList({ onNavigate }: { onNavigate?: () => void }) {
-  const { moduleProgressPct, isModuleComplete, isModuleUnlocked, hydrated } = useApp();
-  return (
-    <div className="space-y-1">
-      {curriculum.map((m) => {
-        const pct = hydrated ? moduleProgressPct(m.id) : 0;
-        const done = hydrated && isModuleComplete(m.id);
-        const unlocked = !hydrated ? m.month === 1 : isModuleUnlocked(m.id);
-        const inProgress = pct > 0 && !done;
-
-        const badge = (
-          <span
-            className={`grid place-items-center w-7 h-7 rounded-lg text-[11px] font-bold shrink-0 ${
-              done
-                ? "bg-green-500 text-white"
-                : inProgress
-                  ? "bg-amber-400 text-ink-950"
-                  : "surface text-muted"
-            }`}
-          >
-            {done ? (
-              <IconCheck width={14} height={14} />
-            ) : !unlocked ? (
-              <IconLock width={12} height={12} />
-            ) : (
-              m.month
-            )}
-          </span>
-        );
-
-        const body = (
-          <span className="min-w-0 flex-1">
-            <span
-              className={`block text-[12.5px] font-medium truncate transition-colors ${
-                unlocked ? "group-hover:text-brand-500" : ""
-              }`}
-            >
-              {m.title}
-            </span>
-            <span className="mt-1 block h-1 rounded-full bg-current/10 overflow-hidden">
-              <span
-                className="block h-full rounded-full bg-gradient-to-r from-brand-500 to-cyanx-400 transition-all"
-                style={{ width: `${pct}%` }}
-              />
-            </span>
-          </span>
-        );
-
-        if (!unlocked) {
-          return (
-            <div
-              key={m.id}
-              className="flex items-center gap-3 px-2.5 py-2 rounded-lg opacity-55 cursor-not-allowed select-none"
-              title="Selesaikan modul sebelumnya untuk membuka modul ini"
-              aria-disabled="true"
-            >
-              {badge}
-              {body}
-            </div>
-          );
-        }
-
-        return (
-          <Link
-            key={m.id}
-            href={`/lesson/${m.slug}`}
-            onClick={onNavigate}
-            className="flex items-center gap-3 px-2.5 py-2 rounded-lg hover:bg-brand-500/5 transition-colors group"
-          >
-            {badge}
-            {body}
-          </Link>
-        );
-      })}
-    </div>
-  );
-}
-
-function ContinueButton({ full }: { full?: boolean }) {
-  const { lastOpenedModule } = useApp();
-  const router = useRouter();
-  const target =
-    lastOpenedModule ?? curriculum[0].slug;
-  return (
-    <button
-      onClick={() => router.push(`/lesson/${target}`)}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-violetx-600 text-white text-sm font-semibold px-4 py-2.5 shadow-glow hover:brightness-110 active:scale-[0.98] transition ${
-        full ? "w-full" : ""
-      }`}
-    >
-      Lanjutkan Belajar
-      <IconArrowRight width={16} height={16} />
-    </button>
   );
 }
 
 function ThemeToggle() {
   const { theme, toggleTheme, hydrated } = useApp();
+  const onClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const root = document.documentElement;
+    root.style.setProperty("--tx", `${r.left + r.width / 2}px`);
+    root.style.setProperty("--ty", `${r.top + r.height / 2}px`);
+    const swap = () => {
+      flushSync(toggleTheme);
+      root.classList.toggle("dark", theme !== "dark");
+    };
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+    if (doc.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      doc.startViewTransition(swap);
+    } else swap();
+  };
+  const dark = hydrated && theme === "dark";
   return (
     <button
-      onClick={toggleTheme}
-      className="grid place-items-center w-9 h-9 rounded-xl surface hover:border-brand-400 transition-colors"
-      aria-label={theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
-      title="Ganti tema"
+      onClick={onClick}
+      className="grid h-11 w-11 place-items-center rounded-lg transition-colors hover:bg-track"
+      aria-label={dark ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
     >
-      {hydrated && theme === "dark" ? (
-        <IconSun width={18} height={18} />
-      ) : (
-        <IconMoon width={18} height={18} />
-      )}
+      <span key={String(dark)} className="pop">
+        {dark ? <IconSun width={19} height={19} /> : <IconMoon width={19} height={19} />}
+      </span>
     </button>
   );
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const [drawer, setDrawer] = useState(false);
   const [search, setSearch] = useState(false);
   const pathname = usePathname();
-  const { totalProgressPct } = useApp();
+  const { modules, lastOpenedModule, totalProgressPct, hydrated } = useApp();
+  const target = `/lesson/${lastOpenedModule ?? modules[0].slug}`;
+  const isActive = (href: string) =>
+    pathname.startsWith(href) || (href === "/curriculum" && pathname.startsWith("/lesson"));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
-      const typing =
-        el &&
-        (el.tagName === "INPUT" ||
-          el.tagName === "TEXTAREA" ||
-          el.isContentEditable);
-      if (e.key === "/" && !typing) {
+      if (e.key === "/" && !el?.closest("input, textarea, select, [contenteditable]")) {
         e.preventDefault();
         setSearch(true);
       }
@@ -227,173 +91,106 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div className="app-bg">
-      <div className="relative z-10 flex min-h-screen">
-        {/* Desktop sidebar */}
-        <aside className="hidden lg:flex flex-col w-72 shrink-0 h-screen sticky top-0 border-r border-[var(--border)] glass">
-          <div className="p-4 border-b border-[var(--border)]">
-            <Logo />
-          </div>
-          <div className="flex-1 overflow-y-auto scroll-thin p-3 space-y-5">
-            <NavList />
-            <div>
-              <p className="px-3 text-[11px] uppercase tracking-wider text-muted font-semibold mb-2">
-                Modul Belajar
-              </p>
-              <ModuleMiniList />
-            </div>
-          </div>
-          <div className="p-3 border-t border-[var(--border)]">
-            <ContinueButton full />
-          </div>
-        </aside>
-
-        {/* Main column */}
-        <div className="flex-1 min-w-0 flex flex-col">
-          {/* Header */}
-          <header className="sticky top-0 z-40 glass border-b border-[var(--border)]">
-            <div className="flex items-center gap-3 px-4 sm:px-6 h-16">
-              <button
-                className="lg:hidden grid place-items-center w-9 h-9 rounded-xl surface"
-                onClick={() => setDrawer(true)}
-                aria-label="Buka menu"
+    <div className="flex min-h-screen flex-col">
+      <a
+        href="#isi"
+        className="btn btn-primary fixed left-4 top-3 z-[70] -translate-y-24 focus:translate-y-0"
+      >
+        Lompat ke isi
+      </a>
+      <header className="sticky top-0 z-40 border-b bg-canvas">
+        <div className="wrap flex h-16 items-center gap-2">
+          <Logo />
+          <nav className="ml-6 hidden h-full items-stretch lg:flex" aria-label="Navigasi utama">
+            {NAV.map(({ href, label }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={isActive(href) ? "page" : undefined}
+                className="group relative flex items-center px-3 text-[14.5px] font-medium"
               >
-                <IconMenu width={18} height={18} />
-              </button>
-
-              <div className="lg:hidden">
-                <Logo />
-              </div>
-
-              <button
-                onClick={() => setSearch(true)}
-                className="hidden sm:flex items-center gap-2 flex-1 max-w-md text-left surface rounded-xl px-3.5 py-2 text-sm text-muted hover:border-brand-400 transition-colors"
-              >
-                <IconSearch width={16} height={16} />
-                <span>Cari materi...</span>
-                <span className="ml-auto text-[10px] px-1.5 py-0.5 rounded border border-[var(--border)]">
-                  /
-                </span>
-              </button>
-
-              <button
-                onClick={() => setSearch(true)}
-                className="sm:hidden grid place-items-center w-9 h-9 rounded-xl surface ml-auto"
-                aria-label="Cari materi"
-              >
-                <IconSearch width={18} height={18} />
-              </button>
-
-              <div className="hidden sm:flex items-center gap-2 ml-auto">
-                <div className="hidden md:flex items-center gap-2 surface rounded-xl px-3 py-1.5">
-                  <span className="text-[11px] text-muted">Progress</span>
-                  <span className="w-24 h-1.5 rounded-full bg-current/10 overflow-hidden">
-                    <span
-                      className="block h-full rounded-full bg-gradient-to-r from-brand-500 to-cyanx-400 transition-all duration-700"
-                      style={{ width: `${totalProgressPct}%` }}
-                    />
-                  </span>
-                  <span className="text-xs font-semibold tabular-nums">
-                    {totalProgressPct}%
-                  </span>
-                </div>
-                <ThemeToggle />
-                <div className="hidden xl:block">
-                  <ContinueButton />
-                </div>
-              </div>
-
-              <div className="sm:hidden">
-                <ThemeToggle />
-              </div>
-            </div>
-          </header>
-
-          {/* Page content with CSS-based fade (paints without waiting for JS) */}
-          <main className="flex-1 px-4 sm:px-6 py-6 pb-24 lg:pb-10">
-            <div key={pathname} className="page-enter">
-              {children}
-            </div>
-          </main>
+                {label}
+                <span
+                  className={`absolute inset-x-3 bottom-0 h-[3px] origin-left bg-accent transition-transform duration-500 ease-out ${
+                    isActive(href) ? "" : "scale-x-0 group-hover:scale-x-100"
+                  }`}
+                />
+              </Link>
+            ))}
+          </nav>
+          <div className="ml-auto flex items-center gap-1">
+            <button
+              onClick={() => setSearch(true)}
+              className="flex h-11 items-center gap-2.5 rounded-lg px-3 text-sm text-muted transition-colors hover:bg-track"
+              aria-label="Cari materi"
+            >
+              <IconSearch width={19} height={19} />
+              <kbd className="hidden rounded border px-1.5 font-sans text-xs xl:block">/</kbd>
+            </button>
+            <ThemeToggle />
+            <Link href={target} className="btn btn-primary btn-sm ml-2 hidden sm:inline-flex">
+              {hydrated && totalProgressPct > 0 ? "Lanjutkan" : "Mulai belajar"}
+              <IconArrowRight width={16} height={16} />
+            </Link>
+          </div>
         </div>
-      </div>
+      </header>
 
-      {/* Mobile bottom navigation */}
+      <main id="isi" className="flex-1">
+        <div key={pathname} className="page-enter">
+          {children}
+        </div>
+      </main>
+
+      <footer className="border-t pb-24 pt-12 lg:pb-12">
+        <div className="wrap flex flex-wrap items-start justify-between gap-x-16 gap-y-8">
+          <div className="max-w-sm">
+            <Logo />
+            <p className="mt-3 text-[15px] leading-relaxed text-muted">
+              Belajar UI/UX pelan-pelan sampai paham alasannya. Progresmu tersimpan di perangkat ini, tanpa akun.
+            </p>
+          </div>
+          <nav className="grid grid-cols-2 gap-x-12 text-[15px]" aria-label="Navigasi footer">
+            {NAV.map(({ href, label }) => (
+              <Link key={href} href={href} className="flex min-h-[40px] items-center hover:text-accent-text">
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <p className="w-full text-sm text-muted">Foto dari Unsplash. Ilustrasi digambar langsung dengan SVG.</p>
+        </div>
+      </footer>
+
       <nav
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 glass border-t border-[var(--border)] px-2 py-1.5"
+        className="fixed inset-x-0 bottom-0 z-40 border-t bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
         aria-label="Navigasi bawah"
       >
-        <div className="flex items-center justify-around">
-          {MOBILE_NAV.map((item) => {
-            const active =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(item.href);
-            const Icon = item.icon;
+        <div className="mx-auto flex max-w-lg">
+          {NAV.slice(0, 5).map(({ href, label, icon: Icon }) => {
+            const on = isActive(href);
             return (
               <Link
-                key={item.href}
-                href={item.href}
-                className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-lg text-[10px] font-medium ${
-                  active ? "text-brand-500" : "text-muted"
+                key={href}
+                href={href}
+                aria-current={on ? "page" : undefined}
+                className={`relative flex min-h-[60px] flex-1 flex-col items-center justify-center gap-1 text-[11.5px] font-medium ${
+                  on ? "" : "text-muted"
                 }`}
               >
-                <Icon width={20} height={20} />
-                {item.label}
+                <span
+                  className={`absolute inset-x-3 top-0 h-[3px] bg-accent transition-transform duration-500 ease-out ${
+                    on ? "" : "scale-x-0"
+                  }`}
+                />
+                {Icon && <Icon width={21} height={21} />}
+                {label}
               </Link>
             );
           })}
         </div>
       </nav>
 
-      {/* Mobile drawer */}
-      <AnimatePresence>
-        {drawer && (
-          <motion.div
-            className="lg:hidden fixed inset-0 z-[55]"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            <div
-              className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-              onClick={() => setDrawer(false)}
-            />
-            <motion.aside
-              className="absolute left-0 top-0 h-full w-80 max-w-[85vw] glass border-r border-[var(--border)] flex flex-col"
-              initial={{ x: "-100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
-              transition={{ type: "spring", stiffness: 320, damping: 32 }}
-            >
-              <div className="p-4 border-b border-[var(--border)] flex items-center justify-between">
-                <Logo />
-                <button
-                  onClick={() => setDrawer(false)}
-                  className="grid place-items-center w-9 h-9 rounded-xl surface"
-                  aria-label="Tutup menu"
-                >
-                  <IconClose width={18} height={18} />
-                </button>
-              </div>
-              <div className="flex-1 overflow-y-auto scroll-thin p-3 space-y-5">
-                <NavList onNavigate={() => setDrawer(false)} />
-                <div>
-                  <p className="px-3 text-[11px] uppercase tracking-wider text-muted font-semibold mb-2">
-                    Modul Belajar
-                  </p>
-                  <ModuleMiniList onNavigate={() => setDrawer(false)} />
-                </div>
-              </div>
-              <div className="p-3 border-t border-[var(--border)]">
-                <ContinueButton full />
-              </div>
-            </motion.aside>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <SearchModal open={search} onClose={() => setSearch(false)} />
+      {search && <SearchModal onClose={() => setSearch(false)} />}
     </div>
   );
 }

@@ -1,5 +1,16 @@
-import { curriculum } from "@/data/curriculum";
-import type { SkillKey } from "@/lib/types";
+import type { ModuleMeta, SkillKey } from "@/lib/types";
+
+export const SKILL_LABELS: Record<SkillKey, string> = {
+  visualUI: "Visual UI",
+  uxThinking: "UX Thinking",
+  research: "Research",
+  figma: "Figma",
+  designSystem: "Design System",
+  accessibility: "Accessibility",
+  productThinking: "Product Thinking",
+  handoff: "Handoff",
+  portfolio: "Portfolio",
+};
 
 const SKILL_ORDER: SkillKey[] = [
   "visualUI",
@@ -14,6 +25,7 @@ const SKILL_ORDER: SkillKey[] = [
 ];
 
 export function computeSkillScores(
+  modules: ModuleMeta[],
   completedLessons: string[],
 ): Record<SkillKey, number> {
   // For each skill, gather lessons from modules tagged with that skill,
@@ -25,7 +37,7 @@ export function computeSkillScores(
     done[key] = 0;
   }
 
-  for (const mod of curriculum) {
+  for (const mod of modules) {
     for (const skill of mod.skills) {
       totals[skill] += mod.lessons.length;
       done[skill] += mod.lessons.filter((l) =>

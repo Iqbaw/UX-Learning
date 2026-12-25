@@ -1,143 +1,104 @@
 "use client";
 
-import { useState } from "react";
-import { Reorder, useDragControls } from "framer-motion";
-import { IconClose, IconMenu } from "@/components/icons";
+import { useEffect, useRef, useState } from "react";
+import { Split, Stage } from "./parts";
+import { IconClose } from "@/components/icons";
 
-type BlockType = "Header" | "Hero" | "Text" | "Image" | "Button" | "Cards";
+const L = ({ w, h = 9, className = "bg-track" }: { w: string; h?: number; className?: string }) => <i className={`block rounded ${className}`} style={{ width: w, height: h }} />;
+const BLOCKS = {
+  "Judul besar": <div className="grid gap-2"><L w="85%" h={18} className="bg-ink" /><L w="60%" h={18} className="bg-ink" /></div>,
+  Paragraf: <div className="grid gap-2"><L w="100%" /><L w="94%" /><L w="70%" /></div>,
+  Gambar: <div className="relative h-24 overflow-hidden rounded border-2 border-muted"><svg className="h-full w-full text-muted" preserveAspectRatio="none" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0 0 10" stroke="currentColor" strokeWidth=".1" /></svg></div>,
+  Tombol: <L w="130px" h={36} className="bg-accent" />,
+  "Tiga kartu": <div className="grid grid-cols-3 gap-2">{[0, 1, 2].map((i) => <span key={i} className="grid h-20 content-end gap-1.5 rounded border-2 border-muted p-2"><L w="80%" h={7} /><L w="50%" h={7} /></span>)}</div>,
+  Pertanyaan: <div className="grid gap-2">{[0, 1].map((i) => <span key={i} className="flex justify-between border-b pb-2"><L w="60%" /><b className="leading-none">+</b></span>)}</div>,
+} as const;
+type Kind = keyof typeof BLOCKS;
 
-interface Block {
-  id: number;
-  type: BlockType;
-}
-
-const PALETTE: BlockType[] = ["Header", "Hero", "Text", "Image", "Button", "Cards"];
-
-let uid = 200;
-
-function BlockPreview({ type }: { type: BlockType }) {
-  switch (type) {
-    case "Header":
-      return (
-        <div className="flex items-center justify-between">
-          <div className="h-3 w-20 rounded bg-current/30" />
-          <div className="flex gap-2">
-            <div className="h-2.5 w-10 rounded bg-current/15" />
-            <div className="h-2.5 w-10 rounded bg-current/15" />
-          </div>
-        </div>
-      );
-    case "Hero":
-      return (
-        <div className="space-y-2">
-          <div className="h-4 w-2/3 rounded bg-current/30" />
-          <div className="h-2.5 w-full rounded bg-current/15" />
-          <div className="h-7 w-24 rounded-lg bg-brand-500/60" />
-        </div>
-      );
-    case "Text":
-      return (
-        <div className="space-y-1.5">
-          <div className="h-2.5 w-full rounded bg-current/15" />
-          <div className="h-2.5 w-5/6 rounded bg-current/15" />
-          <div className="h-2.5 w-3/4 rounded bg-current/15" />
-        </div>
-      );
-    case "Image":
-      return <div className="h-16 w-full rounded-lg bg-current/10 grid place-items-center text-[10px] text-muted">IMG</div>;
-    case "Button":
-      return <div className="h-8 w-28 rounded-lg bg-brand-500/60" />;
-    case "Cards":
-      return (
-        <div className="grid grid-cols-3 gap-2">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="h-14 rounded-lg bg-current/10" />
-          ))}
-        </div>
-      );
-  }
-}
-
-function Item({ block, onRemove }: { block: Block; onRemove: () => void }) {
-  const controls = useDragControls();
-  return (
-    <Reorder.Item
-      value={block}
-      dragListener={false}
-      dragControls={controls}
-      className="relative surface rounded-xl p-4 group"
-      whileDrag={{ scale: 1.02, boxShadow: "0 8px 30px rgba(0,0,0,0.18)" }}
-    >
-      <div className="flex items-center gap-3">
-        <button
-          onPointerDown={(e) => controls.start(e)}
-          className="cursor-grab active:cursor-grabbing text-muted touch-none"
-          aria-label="Geser untuk mengatur urutan"
-        >
-          <IconMenu width={16} height={16} />
-        </button>
-        <span className="text-[10px] font-semibold uppercase tracking-wide text-muted w-14 shrink-0">
-          {block.type}
-        </span>
-        <div className="flex-1 min-w-0">
-          <BlockPreview type={block.type} />
-        </div>
-        <button
-          onClick={onRemove}
-          className="grid place-items-center w-6 h-6 rounded-lg text-muted hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
-          aria-label={`Hapus ${block.type}`}
-        >
-          <IconClose width={14} height={14} />
-        </button>
-      </div>
-    </Reorder.Item>
-  );
-}
-
-export function WireframeBuilder() {
-  const [blocks, setBlocks] = useState<Block[]>([
-    { id: 1, type: "Header" },
-    { id: 2, type: "Hero" },
-    { id: 3, type: "Cards" },
+export default function WireframeBuilder() {
+  const [blocks, setBlocks] = useState<{ id: number; type: Kind }[]>([
+    { id: 1, type: "Judul besar" }, { id: 2, type: "Tombol" }, { id: 3, type: "Gambar" }, { id: 4, type: "Tiga kartu" },
   ]);
+  const [held, setHeld] = useState<number | null>(null);
+  const list = useRef<HTMLOListElement>(null);
 
-  const add = (type: BlockType) => setBlocks((b) => [...b, { id: ++uid, type }]);
-  const remove = (id: number) => setBlocks((b) => b.filter((x) => x.id !== id));
+  const move = (id: number, to: number) =>
+    setBlocks((b) => {
+      const from = b.findIndex((x) => x.id === id);
+      if (to < 0 || to >= b.length || from === to) return b;
+      const n = [...b];
+      n.splice(to, 0, ...n.splice(from, 1));
+      return n;
+    });
+
+  // Seret lewat window, karena baris yang berpindah tempat di DOM kehilangan pointer capture.
+  const drag = useRef<(y: number) => void>(() => {});
+  drag.current = (y) => {
+    const from = blocks.findIndex((x) => x.id === held);
+    const items = list.current?.children;
+    if (held === null || from < 0 || !items) return;
+    const mid = (i: number) => { const r = items[i].getBoundingClientRect(); return r.top + r.height / 2; };
+    let to = from;
+    while (to > 0 && y < mid(to - 1)) to--;
+    while (to < blocks.length - 1 && y > mid(to + 1)) to++;
+    if (to !== from) move(held, to);
+  };
+  useEffect(() => {
+    if (held === null) return;
+    const onMove = (e: PointerEvent) => drag.current(e.clientY);
+    const stop = () => setHeld(null);
+    addEventListener("pointermove", onMove);
+    addEventListener("pointerup", stop);
+    addEventListener("pointercancel", stop);
+    return () => {
+      removeEventListener("pointermove", onMove);
+      removeEventListener("pointerup", stop);
+      removeEventListener("pointercancel", stop);
+    };
+  }, [held]);
 
   return (
-    <div className="grid lg:grid-cols-[200px_1fr] gap-5">
-      <div>
-        <p className="text-sm text-muted mb-2">Tambah blok</p>
-        <div className="flex lg:flex-col flex-wrap gap-2">
-          {PALETTE.map((t) => (
-            <button
-              key={t}
-              onClick={() => add(t)}
-              className="text-xs font-semibold px-3 py-2 rounded-xl surface hover:border-brand-400 transition-colors text-left flex-1 lg:flex-none"
-            >
-              + {t}
-            </button>
-          ))}
-        </div>
-        <p className="text-xs text-muted mt-3 hidden lg:block">
-          Seret ikon garis untuk mengubah urutan blok.
-        </p>
-      </div>
-
-      <div className="surface rounded-2xl p-4 min-h-[280px]">
-        <div className="text-[10px] text-muted mb-2 text-center">— Canvas Wireframe —</div>
-        {blocks.length === 0 ? (
-          <div className="grid place-items-center h-48 text-sm text-muted">
-            Belum ada blok. Tambahkan dari panel kiri.
-          </div>
-        ) : (
-          <Reorder.Group axis="y" values={blocks} onReorder={setBlocks} className="space-y-2.5">
-            {blocks.map((block) => (
-              <Item key={block.id} block={block} onRemove={() => remove(block.id)} />
+    <Split
+      controls={
+        <>
+          <p className="text-[15px]">Tambah blok</p>
+          <div className="flex flex-wrap gap-2">
+            {(Object.keys(BLOCKS) as Kind[]).map((t) => (
+              <button key={t} className="chip" onClick={() => setBlocks((b) => [...b, { id: Math.max(0, ...b.map((x) => x.id)) + 1, type: t }])}>+ {t}</button>
             ))}
-          </Reorder.Group>
-        )}
-      </div>
-    </div>
+          </div>
+          <p className="text-[15px] leading-relaxed text-muted">
+            Seret pegangan di kiri untuk mengubah urutan, atau fokus ke pegangannya lalu tekan panah atas dan bawah. Baca hasilnya dari atas: ceritanya masuk akal?
+          </p>
+        </>
+      }
+    >
+      <Stage>
+        <ol ref={list} className="card grid w-full max-w-md gap-2 p-3">
+          {blocks.map((b, i) => (
+            <li key={b.id} className={`flex items-center gap-3 rounded-xl border bg-surface py-3.5 pr-2 transition-[transform,box-shadow] duration-200 ${held === b.id ? "z-10 scale-[1.02] shadow-xl" : ""}`}>
+              <button
+                className="grid h-11 w-10 shrink-0 cursor-grab touch-none place-items-center text-xl leading-none text-muted active:cursor-grabbing"
+                aria-label={`Pindahkan ${b.type}, posisi ${i + 1} dari ${blocks.length}`}
+                onPointerDown={() => setHeld(b.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                    e.preventDefault();
+                    move(b.id, i + (e.key === "ArrowUp" ? -1 : 1));
+                  }
+                }}
+              >
+                ⠿
+              </button>
+              <span className="min-w-0 flex-1">{BLOCKS[b.type]}</span>
+              <button onClick={() => setBlocks((x) => x.filter((y) => y.id !== b.id))} className="grid h-11 w-10 shrink-0 place-items-center text-muted hover:text-bad" aria-label={`Hapus ${b.type}`}>
+                <IconClose width={16} height={16} />
+              </button>
+            </li>
+          ))}
+          {blocks.length === 0 && <li className="p-8 text-center text-muted">Kosong. Tambahkan blok pertama, biasanya judul.</li>}
+        </ol>
+      </Stage>
+    </Split>
   );
 }
