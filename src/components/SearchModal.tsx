@@ -1,148 +1,115 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
-import { buildSearchIndex, searchItems, type SearchItem } from "@/lib/searchIndex";
+import { searchItems, type SearchItem } from "@/lib/search";
 import { IconSearch, IconClose } from "@/components/icons";
 
-interface Props {
-  open: boolean;
-  onClose: () => void;
-}
-
 const SUGGESTIONS = [
-  "Figma",
-  "Typography",
-  "Spacing",
-  "User Flow",
-  "Wireframe",
-  "Prototype",
-  "Design System",
-  "Accessibility",
-  "Portfolio",
-  "Research",
-  "Handoff",
-  "Mobile App",
-  "Dashboard",
-  "SaaS",
-  "AI Product Design",
+  "Typography", "Spacing", "Auto Layout", "User Flow", "Wireframe", "Research",
+  "Design System", "Accessibility", "Landing Page", "Portfolio", "Freelance",
 ];
 
-export function SearchModal({ open, onClose }: Props) {
+export default function SearchModal({ onClose }: { onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
+  const [index, setIndex] = useState<SearchItem[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [cursor, setCursor] = useState(0);
   const router = useRouter();
-  const index = useMemo(() => buildSearchIndex(), []);
-  const results = useMemo(() => searchItems(query, index), [query, index]);
+  const results = useMemo(() => searchItems(query, index ?? []), [query, index]);
 
   useEffect(() => {
-    if (!open) setQuery("");
-  }, [open]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    if (open) window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+    ref.current?.showModal();
+    fetch("/search.json")
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then(setIndex)
+      .catch(() => setFailed(true));
+  }, []);
+  useEffect(() => setCursor(0), [query]);
 
   const go = (href: string) => {
     onClose();
     router.push(href);
   };
 
-  return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          className="fixed inset-0 z-[60] flex items-start justify-center p-4 pt-[12vh]"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-        >
-          <div
-            className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-            onClick={onClose}
-            aria-hidden="true"
-          />
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Cari materi"
-            className="relative w-full max-w-xl glass rounded-2xl shadow-glow overflow-hidden"
-            initial={{ y: 16, scale: 0.98, opacity: 0 }}
-            animate={{ y: 0, scale: 1, opacity: 1 }}
-            exit={{ y: 10, scale: 0.98, opacity: 0 }}
-            transition={{ type: "spring", stiffness: 320, damping: 28 }}
-          >
-            <div className="flex items-center gap-3 px-4 py-3 border-b border-[var(--border)]">
-              <IconSearch className="text-muted shrink-0" />
-              <input
-                autoFocus
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Cari materi: Figma, Typography, User Flow..."
-                className="flex-1 bg-transparent outline-none text-[15px] placeholder:text-muted"
-                aria-label="Kata kunci pencarian"
-              />
-              <button
-                onClick={onClose}
-                className="text-muted hover:text-current p-1 rounded-lg"
-                aria-label="Tutup pencarian"
-              >
-                <IconClose width={18} height={18} />
-              </button>
-            </div>
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (results.length === 0) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      setCursor((c) => (c + step + results.length) % results.length);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      go(results[cursor].href);
+    }
+  };
 
-            <div className="max-h-[55vh] overflow-y-auto scroll-thin p-2">
-              {query.trim() === "" ? (
-                <div className="p-3">
-                  <p className="text-xs text-muted mb-2 px-1">Topik populer</p>
-                  <div className="flex flex-wrap gap-2">
-                    {SUGGESTIONS.map((s) => (
-                      <button
-                        key={s}
-                        onClick={() => setQuery(s)}
-                        className="text-xs px-3 py-1.5 rounded-full surface hover:border-brand-400 transition-colors"
-                      >
-                        {s}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ) : results.length === 0 ? (
-                <p className="p-6 text-center text-sm text-muted">
-                  Tidak ada hasil untuk &quot;{query}&quot;. Coba kata kunci lain.
-                </p>
-              ) : (
-                <ul className="space-y-1">
-                  {results.map((r: SearchItem, i) => (
-                    <li key={`${r.href}-${i}`}>
-                      <button
-                        onClick={() => go(r.href)}
-                        className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-brand-500/10 transition-colors flex items-center gap-3 group"
-                      >
-                        <span className="text-[10px] font-semibold uppercase tracking-wide px-2 py-1 rounded-md surface text-muted shrink-0">
-                          {r.kind}
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block text-sm font-medium truncate">
-                            {r.title}
-                          </span>
-                          <span className="block text-xs text-muted truncate">
-                            {r.subtitle}
-                          </span>
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
+  return (
+    <dialog
+      ref={ref}
+      className="modal fixed inset-x-0 top-0 mx-auto w-full max-w-xl p-4 sm:top-[10vh]"
+      aria-label="Cari materi"
+      onClose={onClose}
+      onClick={(e) => e.target === ref.current && onClose()}
+    >
+      <div className="card overflow-hidden">
+        <div className="flex items-center gap-3 border-b px-4">
+          <IconSearch className="shrink-0 text-muted" />
+          <input
+            autoFocus
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={onKeyDown}
+            placeholder="Mau belajar apa?"
+            className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted"
+            aria-label="Kata kunci pencarian"
+            aria-controls="hasil-cari"
+          />
+          <button onClick={onClose} className="grid h-11 w-11 place-items-center" aria-label="Tutup pencarian">
+            <IconClose width={18} height={18} />
+          </button>
+        </div>
+        <div className="scroll-thin max-h-[60vh] overflow-y-auto p-3" id="hasil-cari">
+          {query.trim() === "" ? (
+            <div className="flex flex-wrap gap-2 p-1">
+              {SUGGESTIONS.map((s) => (
+                <button key={s} onClick={() => setQuery(s)} className="chip">
+                  {s}
+                </button>
+              ))}
             </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          ) : failed ? (
+            <p className="p-5 text-muted">Pencarian gagal dimuat. Cek koneksimu, lalu buka lagi.</p>
+          ) : !index ? (
+            <p className="p-5 text-muted">Menyiapkan pencarian…</p>
+          ) : results.length === 0 ? (
+            <p className="p-5 text-muted">
+              Belum ada materi untuk “{query}”. Coba kata yang lebih umum, misalnya “warna”.
+            </p>
+          ) : (
+            <ul>
+              {results.map((r, i) => (
+                <li key={r.href + i}>
+                  <button
+                    onClick={() => go(r.href)}
+                    onMouseEnter={() => setCursor(i)}
+                    className={`flex w-full items-baseline gap-3 rounded-lg px-3 py-2.5 text-left ${
+                      i === cursor ? "bg-ink text-canvas" : ""
+                    }`}
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-semibold">{r.title}</span>
+                      <span className="block truncate text-[13px] opacity-75">{r.subtitle}</span>
+                    </span>
+                    <span className="shrink-0 text-xs opacity-75">{r.kind}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </dialog>
   );
 }

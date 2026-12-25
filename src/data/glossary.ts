@@ -3,13 +3,13 @@ import type { GlossaryTerm } from "@/lib/types";
 export const glossary: GlossaryTerm[] = [
   {
     term: "UI",
-    short: "User Interface — tampilan yang dilihat dan disentuh user.",
+    short: "User Interface: tampilan yang dilihat dan disentuh.",
     full: "UI (User Interface) adalah lapisan visual dan interaktif tempat user berinteraksi dengan produk: tombol, teks, warna, ikon, dan layout. UI yang baik terlihat rapi dan jelas.",
     example: "Susunan tombol, kartu, dan tipografi pada halaman dashboard.",
   },
   {
     term: "UX",
-    short: "User Experience — keseluruhan rasa saat memakai produk.",
+    short: "User Experience: keseluruhan rasa saat memakai produk.",
     full: "UX (User Experience) adalah pengalaman menyeluruh user saat mencapai tujuannya: apakah mudah, cepat, dan tidak membingungkan. UX mencakup alur, struktur, dan emosi, bukan hanya tampilan.",
     example: "Seberapa mudah user menyelesaikan checkout dari awal sampai sukses.",
   },
@@ -70,7 +70,7 @@ export const glossary: GlossaryTerm[] = [
   {
     term: "Usability Testing",
     short: "Mengamati user memakai produk untuk menemukan masalah.",
-    full: "Usability testing memberi user tugas nyata lalu mengamati kesulitannya tanpa membantu. Lima user biasanya cukup menemukan mayoritas masalah besar.",
+    full: "Usability testing memberi user tugas nyata lalu mengamati kesulitannya tanpa membantu. Untuk satu kelompok pengguna yang mirip, sekitar lima orang biasanya sudah memunculkan sebagian besar masalah besar.",
     example: "Meminta user menemukan tombol simpan, lalu mencatat di mana ia bingung.",
   },
   {
@@ -126,5 +126,59 @@ export const glossary: GlossaryTerm[] = [
     short: "Cara informasi dikelompokkan dan dinamai.",
     full: "Information Architecture (IA) mengatur struktur dan penamaan konten agar user mudah menemukan yang dicari. IA yang baik membuat user menebak lokasi dengan benar.",
     example: "Struktur menu: Beranda, Produk, Harga, Bantuan.",
+  },
+  {
+    term: "Design Thinking",
+    short: "Cara kerja memecahkan masalah dari sisi manusianya.",
+    full: "Lima tahap yang boleh bolak-balik: empati, merumuskan masalah, mencari ide, membuat contoh, dan menguji.",
+    example: "Mewawancarai anak kos dulu sebelum merancang aplikasi masak.",
+  },
+  {
+    term: "SCAMPER",
+    short: "Tujuh pertanyaan pemancing ide.",
+    full: "Singkatan dari Substitute, Combine, Adapt, Modify, Put to other use, Eliminate, Reverse. Dipakai untuk mengembangkan ide yang sudah ada.",
+    example: "Reverse: bagaimana kalau bayar parkir saat keluar, bukan saat masuk?",
+  },
+  {
+    term: "Card Sorting",
+    short: "Meminta orang mengelompokkan kartu untuk menyusun menu.",
+    full: "Setiap fitur ditulis di satu kartu, lalu beberapa orang mengelompokkan dan menamainya. Pola yang berulang menjadi susunan menu.",
+    example: "Lima pasien sama-sama menaruh “Resep” di dekat “Hasil Lab”.",
+  },
+  {
+    term: "Heuristic Evaluation",
+    short: "Memeriksa desain memakai daftar prinsip kegunaan.",
+    full: "Audit oleh satu atau beberapa orang dengan daftar prinsip, misalnya apakah pengguna bisa membatalkan aksi. Cepat, tapi tidak menggantikan uji coba.",
+    example: "Menemukan tombol hapus yang tidak punya pilihan urungkan.",
+  },
+  {
+    term: "Bottom Sheet",
+    short: "Lembar yang naik dari bawah layar.",
+    full: "Wadah untuk pilihan ringan yang masih berhubungan dengan layar di belakangnya. Selalu butuh judul dan cara menutup yang terlihat.",
+    example: "Filter harga di aplikasi pencari kos.",
+  },
+  {
+    term: "Landing Page",
+    short: "Halaman dengan satu tujuan dan satu ajakan.",
+    full: "Disusun mengikuti urutan keraguan pengunjung: ini apa, berguna buatku tidak, bisa dipercaya tidak, lalu harus ngapain.",
+    example: "Halaman jasa cuci sepatu dengan satu tombol “Jadwalkan jemput”.",
+  },
+  {
+    term: "Auto Layout",
+    short: "Fitur Figma yang menata isi memakai aturan jarak.",
+    full: "Kamu menentukan arah, jarak, dan ruang dalam sekali saja. Saat isinya berubah, ukurannya menyesuaikan sendiri. Di CSS, padanannya flexbox.",
+    example: "Tombol yang melebar sendiri saat teksnya diganti.",
+  },
+  {
+    term: "Dark Pattern",
+    short: "Desain yang menipu orang supaya memilih sesuatu.",
+    full: "Contohnya biaya tersembunyi, pilihan yang sudah dicentang, atau tombol berhenti yang disembunyikan. Menaikkan angka sesaat, merusak kepercayaan.",
+    example: "Tombol tolak bertuliskan “Tidak, saya suka bayar mahal”.",
+  },
+  {
+    term: "Contrast Ratio",
+    short: "Kontras, yaitu selisih terang antara teks dan latarnya.",
+    full: "Dihitung dari 1 sampai 21. WCAG level AA meminta minimal 4,5 banding 1 untuk teks biasa dan 3 banding 1 untuk teks besar.",
+    example: "Teks #767676 di atas putih kontrasnya sekitar 4,5 banding 1.",
   },
 ];

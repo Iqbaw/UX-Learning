@@ -2,175 +2,509 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ---------- Token ---------- */
 :root {
-  --bg: #f7fafc;
-  --bg-soft: #ffffff;
-  --text: #0b1020;
-  --text-muted: #5b6478;
-  --border: rgba(15, 23, 42, 0.08);
-  --card: rgba(255, 255, 255, 0.72);
+  --canvas: 236 238 241;
+  --surface: 255 255 255;
+  --ink: 21 22 26;
+  --muted: 82 86 97;
+  --accent: 255 92 46;
+  --accent-text: 184 48 12;
+  --ok: 14 118 74;
+  --bad: 196 38 46;
+  --line: rgba(21, 22, 26, 0.14);
+  --track: rgba(21, 22, 26, 0.1);
+  --dot: rgba(21, 22, 26, 0.13);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: linear(0, 0.36 9%, 0.86 20%, 1.06 29%, 1.09 35%, 1.02 50%, 0.99 62%, 1);
+  color-scheme: light;
 }
 
 .dark {
-  --bg: #0b1020;
-  --bg-soft: #0f1530;
-  --text: #f1f5f9;
-  --text-muted: #94a3b8;
-  --border: rgba(148, 163, 184, 0.14);
-  --card: rgba(20, 27, 56, 0.6);
+  --canvas: 19 20 24;
+  --surface: 29 31 37;
+  --ink: 242 243 245;
+  --muted: 168 173 185;
+  --accent: 255 112 71;
+  --accent-text: 255 140 105;
+  --ok: 88 211 152;
+  --bad: 255 128 128;
+  --line: rgba(255, 255, 255, 0.15);
+  --track: rgba(255, 255, 255, 0.13);
+  --dot: rgba(255, 255, 255, 0.1);
+  color-scheme: dark;
 }
 
-html,
-body {
-  padding: 0;
-  margin: 0;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.025em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: rgb(var(--accent));
+    color: #15161a;
+  }
+  :where(button, a, input, select, textarea, summary, label, [tabindex]):focus-visible {
+    outline: 3px solid rgb(var(--accent));
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  input[type="range"] {
+    accent-color: rgb(var(--accent));
+    min-height: 28px;
+    cursor: pointer;
+  }
 }
 
-body {
-  background-color: var(--bg);
-  color: var(--text);
-  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", Roboto, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+/* ---------- Primitif ---------- */
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8;
+  }
+  .card {
+    @apply rounded-2xl bg-surface;
+    border: 1px solid var(--line);
+  }
+  .dots {
+    background-image: radial-gradient(var(--dot) 1.2px, transparent 1.3px);
+    background-size: 20px 20px;
+  }
+  .btn {
+    @apply relative inline-flex min-h-[48px] items-center justify-center gap-2.5 overflow-hidden whitespace-nowrap rounded-xl px-5 text-[15px] font-semibold;
+    isolation: isolate;
+    transition: transform 0.25s var(--ease), color 0.25s;
+  }
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transform: translateY(101%);
+    transition: transform 0.45s var(--ease);
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn svg {
+    transition: transform 0.35s var(--ease);
+  }
+  .btn-primary {
+    background: rgb(var(--accent));
+    color: #15161a;
+  }
+  .btn-primary::before {
+    background: rgb(var(--ink));
+  }
+  .btn-ghost {
+    border: 1.5px solid rgb(var(--ink));
+  }
+  .btn-ghost::before {
+    background: rgb(var(--ink));
+  }
+  .btn-ink {
+    background: #15161a;
+    color: #fff;
+  }
+  .btn-ink::before {
+    background: #fff;
+  }
+  .btn-sm {
+    @apply min-h-[42px] rounded-lg px-4 text-sm;
+  }
+  @media (hover: hover) {
+    .btn:hover::before {
+      transform: none;
+    }
+    .btn:hover svg {
+      transform: translateX(4px);
+    }
+    .btn-primary:hover,
+    .btn-ghost:hover {
+      color: rgb(var(--canvas));
+    }
+    .btn-ink:hover {
+      color: #15161a;
+    }
+  }
+  .chip {
+    @apply inline-flex min-h-[36px] items-center rounded-lg px-3 text-[13px] font-semibold;
+    border: 1px solid var(--line);
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .chip:hover {
+    border-color: rgb(var(--ink));
+  }
+  .chip[aria-pressed="true"],
+  .chip[aria-selected="true"] {
+    background: rgb(var(--ink));
+    color: rgb(var(--canvas));
+    border-color: rgb(var(--ink));
+  }
+  .link {
+    @apply font-semibold text-accent-text;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+    transition: background-size 0.35s var(--ease);
+  }
+  .link:hover {
+    background-size: 100% 2px;
+  }
+  .bar {
+    @apply block h-2 overflow-hidden rounded-full bg-track;
+  }
+  .bar > span {
+    @apply block h-full rounded-full bg-accent;
+    transform-origin: left;
+    transition: transform 0.9s var(--ease);
+  }
+
+  /* Kotak seleksi ala kanvas desain: muncul saat hover / fokus */
+  .sel {
+    position: relative;
+  }
+  .sel::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(1.035);
+    transition: opacity 0.2s, transform 0.4s var(--ease);
+    --h: linear-gradient(rgb(var(--accent)), rgb(var(--accent)));
+    background: var(--h) 0 0 / 9px 9px, var(--h) 100% 0 / 9px 9px, var(--h) 0 100% / 9px 9px,
+      var(--h) 100% 100% / 9px 9px;
+    background-repeat: no-repeat;
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: -5px;
+  }
+  .sel-on::after,
+  a:focus-visible .sel::after,
+  .group:hover .sel::after,
+  a.sel:hover::after {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-/* Soft gradient + fine grid background */
-.app-bg {
-  position: relative;
-  min-height: 100vh;
-  background:
-    radial-gradient(1200px 600px at 12% -10%, rgba(52, 97, 255, 0.12), transparent 60%),
-    radial-gradient(1000px 500px at 100% 0%, rgba(139, 92, 246, 0.12), transparent 55%),
-    var(--bg);
+/* ---------- Motion: muncul saat digulir ----------
+   Tanpa JS, semua konten tetap terlihat. */
+.js [data-r] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s var(--ease), transform 0.9s var(--ease), clip-path 1s var(--ease);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+/* Jangan inset 100%: observer menghitung area terpotong sebagai tidak terlihat, lalu tak pernah terpicu. */
+.js [data-r="wipe"] {
+  opacity: 0;
+  transform: none;
+  clip-path: inset(0 0 75% 0 round 16px);
+}
+.js [data-r="left"] {
+  transform: translateX(-36px);
+}
+.js [data-r="pop"] {
+  transform: scale(0.9);
+  transition-timing-function: var(--ease), var(--spring);
+}
+.js [data-r].in {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 0 0 round 0);
+}
+.js [data-r="wipe"].in {
+  clip-path: inset(-12px);
 }
 
-.app-bg::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
-  background-size: 40px 40px;
-  mask-image: radial-gradient(1200px 800px at 50% 0%, black, transparent 85%);
-  z-index: 0;
+.page-enter {
+  animation: page-enter 0.5s var(--ease) both;
+}
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
 }
 
-.dark .app-bg::before {
-  background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+/* Judul yang naik kata per kata */
+.rise {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.12em;
+  vertical-align: bottom;
+}
+.rise > span {
+  display: inline-block;
+  animation: rise 0.9s var(--ease) both;
+  animation-delay: calc(var(--i) * 65ms + 60ms);
+}
+@keyframes rise {
+  from {
+    transform: translateY(105%) rotate(4deg);
+  }
 }
 
-/* Glass card */
-.glass {
-  background: var(--card);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--border);
+/* Garis progres baca, mengikuti scroll halaman */
+.read-progress {
+  transform: scaleX(0);
+  transform-origin: left;
+}
+@supports (animation-timeline: scroll()) {
+  .read-progress {
+    animation: grow-x linear both;
+    animation-timeline: scroll(root);
+  }
+  .drift {
+    animation: drift linear both;
+    animation-timeline: view();
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateY(var(--drift, 36px));
+  }
+  to {
+    transform: translateY(calc(var(--drift, 36px) * -1));
+  }
 }
 
-.surface {
-  background: var(--bg-soft);
-  border: 1px solid var(--border);
+/* Ganti tema: lingkaran menyebar dari tombolnya */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: theme-in 0.6s var(--ease) both;
+}
+@keyframes theme-in {
+  from {
+    clip-path: circle(0 at var(--tx, 100%) var(--ty, 0));
+  }
+  to {
+    clip-path: circle(150vmax at var(--tx, 100%) var(--ty, 0));
+  }
 }
 
-/* Scrollbars */
-.scroll-thin::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+/* Panel & dialog */
+:where(dialog.modal) {
+  @apply m-0 max-h-none max-w-none bg-transparent p-0 text-ink;
 }
-.scroll-thin::-webkit-scrollbar-thumb {
-  background: rgba(120, 130, 160, 0.35);
-  border-radius: 999px;
+dialog.modal[open] {
+  animation: page-enter 0.35s var(--ease) both;
 }
-.scroll-thin::-webkit-scrollbar-track {
-  background: transparent;
+dialog.modal::backdrop {
+  background: rgba(10, 11, 14, 0.55);
+  animation: fade 0.25s both;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+.expand {
+  animation: page-enter 0.4s var(--ease) both;
+}
+.shake {
+  animation: shake 0.4s;
+}
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+.pop {
+  animation: pop 0.45s var(--spring) both;
+}
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
 }
 
-/* Focus ring for accessibility */
-:where(button, a, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid #3461ff;
-  outline-offset: 2px;
-  border-radius: 8px;
+/* Tanda centang yang tergambar */
+.tick path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset 0.35s var(--ease) 0.05s;
+}
+[aria-pressed="true"] .tick path,
+.tick-on path {
+  stroke-dashoffset: 0;
 }
 
-/* Shimmer skeleton */
-.skeleton {
+/* Potongan kertas saat lesson selesai */
+.confetti i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  animation: confetti 1s cubic-bezier(0.15, 0.7, 0.4, 1) both;
+}
+@keyframes confetti {
+  to {
+    transform: translate(var(--x), var(--y)) rotate(var(--rot));
+    opacity: 0;
+  }
+}
+
+/* ---------- Poster modul ---------- */
+.poster {
   position: relative;
   overflow: hidden;
-  background: rgba(120, 130, 160, 0.16);
+  border-radius: 14px;
+  color: #15161a;
 }
-.skeleton::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.25),
-    transparent
-  );
-  animation: shimmer 1.6s infinite;
+.poster svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
-@keyframes shimmer {
-  100% {
-    transform: translateX(100%);
-  }
+.poster [class*="p-"] {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-duration: 3.6s;
+  animation-iteration-count: infinite;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  animation-delay: calc(var(--i, 0) * 0.16s);
+  animation-play-state: paused;
+}
+.poster.live [class*="p-"],
+.group:hover .poster [class*="p-"],
+.group:focus-visible .poster [class*="p-"] {
+  animation-play-state: running;
+}
+.p-bob { animation-name: p-bob; }
+.p-widen { animation-name: p-widen; transform-origin: left center !important; }
+.p-grow { animation-name: p-grow; transform-origin: center bottom !important; }
+.p-spin { animation-name: p-spin; }
+.p-tilt { animation-name: p-tilt; }
+.p-blink { animation-name: p-blink; }
+.p-look { animation-name: p-look; }
+.p-hop { animation-name: p-hop; }
+.p-fall { animation-name: p-fall; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6) !important; }
+.p-type { animation-name: p-type; transform-origin: left center !important; }
+.p-dash { stroke-dasharray: 8 8; animation-name: p-dash; animation-timing-function: linear !important; }
+.p-switch { animation-name: p-switch; }
+.p-fan { animation-name: p-fan; transform-origin: center bottom !important; }
+@keyframes p-bob { 50% { transform: translateY(-9px); } }
+@keyframes p-widen { 50% { transform: scaleX(0.68); } }
+@keyframes p-grow { 0%, 100% { transform: scaleY(1); } 45% { transform: scaleY(0.45); } }
+@keyframes p-spin { 50%, 100% { transform: rotate(90deg); } }
+@keyframes p-tilt { 50% { transform: rotate(-7deg); } }
+@keyframes p-blink { 0%, 49% { opacity: 1; } 50%, 99% { opacity: 0; } }
+@keyframes p-look { 30% { transform: translate(34px, -16px); } 65% { transform: translate(-22px, 14px); } }
+@keyframes p-hop { 0%, 18% { transform: none; } 30%, 48% { transform: translateX(62px); } 60%, 78% { transform: translateX(124px); } 100% { transform: none; } }
+@keyframes p-fall { 0% { transform: translateY(-26px); opacity: 0; } 20% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(120px); opacity: 0; } }
+@keyframes p-type { 0% { transform: scaleX(0.05); } 55%, 100% { transform: scaleX(1); } }
+@keyframes p-dash { to { stroke-dashoffset: -64; } }
+@keyframes p-switch { 0%, 35% { transform: none; } 50%, 85% { transform: translateX(26px); } }
+@keyframes p-fan { 50% { transform: rotate(var(--r)); } }
+
+/* ---------- Figur sebelum / sesudah (tanpa JS) ---------- */
+.compare .stage > div {
+  grid-area: 1 / 1;
+  transition: opacity 0.35s, transform 0.55s var(--ease), visibility 0.35s;
+}
+.compare .v-good,
+.compare:has(input[value="good"]:checked) .v-bad {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.95);
+}
+.compare:has(input[value="good"]:checked) .v-good {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+.compare .thumb {
+  transition: transform 0.45s var(--ease), background 0.3s;
+}
+.compare:has(input[value="good"]:checked) .thumb {
+  transform: translateX(100%);
+  background: rgb(var(--ok));
+}
+.compare label {
+  color: rgb(var(--muted));
+  transition: color 0.25s;
+}
+.compare label:has(input:checked) {
+  color: rgb(var(--surface));
+}
+.compare label:has(input:focus-visible) {
+  outline: 3px solid rgb(var(--accent));
+  outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
-  }
+.scroll-thin {
+  scrollbar-width: thin;
 }
-
-.text-muted {
-  color: var(--text-muted);
+.hide-scrollbar {
+  scrollbar-width: none;
 }
-
-/* Page enter animation (CSS so content is visible even before JS hydrates) */
-.page-enter {
-  animation: pageEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes pageEnter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* Reveal-on-mount (CSS based, no JS dependency to become visible) */
-.reveal {
-  animation: revealUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes revealUp {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
 }
-.hide-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after,
+  ::view-transition-new(root) {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+  }
+  .poster [class*="p-"],
+  .drift {
+    animation: none !important;
+  }
+  .js [data-r] {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+  }
+}
+
+/* Di layar sentuh tidak ada hover: ilustrasi modul bergerak beberapa putaran saat terlihat. */
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  .in .poster [class*="p-"] { animation-play-state: running; animation-iteration-count: 3; }
 }

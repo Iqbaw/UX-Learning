@@ -1,89 +1,59 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import { loadJSON, saveJSON } from "@/lib/storage";
-import { IconCheck } from "@/components/icons";
 
-interface Props {
-  storageKey: string;
-  items: string[];
+export function TickBox({ on, className = "" }: { on: boolean; className?: string }) {
+  return (
+    <span
+      className={`grid h-6 w-6 shrink-0 place-items-center rounded-md border-[1.5px] transition-colors duration-200 ${
+        on ? "border-ok bg-ok" : "border-muted"
+      } ${className}`}
+    >
+      <svg viewBox="0 0 24 24" className={`tick h-4 w-4 ${on ? "tick-on" : ""}`} aria-hidden="true">
+        <path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="rgb(var(--surface))" strokeWidth="3.4" />
+      </svg>
+    </span>
+  );
 }
 
-export function Checklist({ storageKey, items }: Props) {
-  const [checked, setChecked] = useState<boolean[]>(() =>
-    items.map(() => false),
-  );
-  const [hydrated, setHydrated] = useState(false);
+export function Checklist({ storageKey, items }: { storageKey: string; items: string[] }) {
+  const [checked, setChecked] = useState<boolean[]>(() => items.map(() => false));
 
   useEffect(() => {
     const saved = loadJSON<boolean[]>(`checklist:${storageKey}`, []);
     setChecked(items.map((_, i) => saved[i] ?? false));
-    setHydrated(true);
   }, [storageKey, items]);
 
-  const toggle = (i: number) => {
+  const toggle = (i: number) =>
     setChecked((prev) => {
-      const next = [...prev];
-      next[i] = !next[i];
+      const next = prev.map((v, k) => (k === i ? !v : v));
       saveJSON(`checklist:${storageKey}`, next);
       return next;
     });
-  };
 
-  const doneCount = checked.filter(Boolean).length;
-
+  const count = checked.filter(Boolean).length;
   return (
     <div>
-      <div className="flex items-center justify-between mb-3">
-        <span className="text-xs font-semibold text-muted">
-          {doneCount}/{items.length} selesai
+      <div className="mb-2 flex items-center gap-3 text-sm text-muted">
+        <span className="bar flex-1">
+          <span style={{ transform: `scaleX(${items.length ? count / items.length : 0})` }} />
         </span>
-        <span className="w-28 h-1.5 rounded-full bg-current/10 overflow-hidden">
-          <span
-            className="block h-full rounded-full bg-gradient-to-r from-limex-500 to-cyanx-400 transition-all duration-500"
-            style={{
-              width: `${items.length ? (doneCount / items.length) * 100 : 0}%`,
-            }}
-          />
-        </span>
+        {count}/{items.length}
       </div>
-      <ul className="space-y-1.5">
-        {items.map((item, i) => {
-          const isChecked = hydrated && checked[i];
-          return (
-            <li key={i}>
-              <button
-                onClick={() => toggle(i)}
-                className="w-full flex items-start gap-3 text-left px-3 py-2.5 rounded-xl hover:bg-brand-500/5 transition-colors group"
-                aria-pressed={isChecked}
-              >
-                <span
-                  className={`relative grid place-items-center w-5 h-5 rounded-md border shrink-0 mt-0.5 transition-colors ${
-                    isChecked
-                      ? "bg-green-500 border-green-500"
-                      : "border-current/30 group-hover:border-brand-400"
-                  }`}
-                >
-                  <motion.span
-                    initial={false}
-                    animate={isChecked ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }}
-                    transition={{ type: "spring", stiffness: 500, damping: 20 }}
-                  >
-                    <IconCheck width={13} height={13} className="text-white" />
-                  </motion.span>
-                </span>
-                <span
-                  className={`text-sm transition-colors ${
-                    isChecked ? "text-muted line-through" : ""
-                  }`}
-                >
-                  {item}
-                </span>
-              </button>
-            </li>
-          );
-        })}
+      <ul>
+        {items.map((item, i) => (
+          <li key={i}>
+            <button
+              onClick={() => toggle(i)}
+              aria-pressed={checked[i]}
+              className="flex min-h-[44px] w-full items-start gap-3 py-2.5 text-left text-[15px] leading-snug"
+            >
+              <TickBox on={checked[i]} />
+              <span className={checked[i] ? "text-muted" : ""}>{item}</span>
+            </button>
+          </li>
+        ))}
       </ul>
     </div>
   );

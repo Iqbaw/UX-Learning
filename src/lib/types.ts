@@ -55,7 +55,15 @@ export interface Lesson {
   title: string;
   objective: string;
   estimatedMinutes: number;
+  /** Situasi sehari-hari yang membuka lesson. */
+  hook: string;
+  /** Perumpamaan sederhana supaya konsepnya langsung kebayang. */
+  analogy: string;
   sections: LessonSection[];
+  /** Contoh pengerjaan nyata, langkah demi langkah. */
+  steps: { title: string; items: string[] };
+  /** Inti yang dibawa pulang. */
+  takeaways: string[];
   goodExample: string;
   badExample: string;
   commonMistakes: string[];
@@ -86,6 +94,19 @@ export interface Module {
     brief: string;
     deliverables: string[];
   };
+}
+
+/** Versi ringan modul yang aman dikirim ke browser (tanpa isi lesson). */
+export interface ModuleMeta {
+  id: string;
+  slug: string;
+  title: string;
+  month: number;
+  level: Module["level"];
+  tagline: string;
+  hours: number;
+  skills: SkillKey[];
+  lessons: { id: string; title: string; minutes: number }[];
 }
 
 export interface GlossaryTerm {

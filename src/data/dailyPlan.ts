@@ -3,48 +3,39 @@ export interface DailyTask {
   title: string;
   minutes: number;
   description: string;
-  accent: "blue" | "violet" | "cyan" | "lime";
 }
 
 export const DAILY_TASKS: DailyTask[] = [
   {
     id: "theory",
-    title: "30 menit teori",
+    title: "Baca satu lesson",
     minutes: 30,
-    description:
-      "Baca satu lesson dan tangkap satu prinsip yang bisa langsung kamu pakai hari ini.",
-    accent: "blue",
+    description: "Tangkap satu prinsip yang bisa langsung kamu pakai hari ini. Satu saja cukup.",
   },
   {
     id: "practice",
-    title: "90 menit praktik Figma",
+    title: "Praktik di Figma",
     minutes: 90,
-    description:
-      "Eksekusi langsung di Figma: tiru, redesign, atau bangun komponen. Praktik mengalahkan teori.",
-    accent: "violet",
+    description: "Tiru satu layar, perbaiki satu layar lama, atau kerjakan latihan dari lesson yang baru dibaca.",
   },
   {
     id: "review",
-    title: "30 menit review desain",
+    title: "Bandingkan dengan karya bagus",
     minutes: 30,
-    description:
-      "Bandingkan karyamu dengan referensi kelas dunia. Catat 3 hal yang membuat desain itu terasa mahal.",
-    accent: "cyan",
+    description: "Pasang karyamu di sebelah referensi. Catat tiga hal yang mereka lakukan dan kamu belum.",
   },
   {
     id: "docs",
-    title: "15 menit dokumentasi",
+    title: "Tulis keputusanmu",
     minutes: 15,
-    description:
-      "Tulis keputusan dan alasanmu hari ini. Kebiasaan ini menjadi bahan emas untuk case study.",
-    accent: "lime",
+    description: "Hari ini memilih apa, dan kenapa? Catatan pendek ini nanti jadi bahan studi kasus.",
   },
 ];
 
 export const DAILY_QUOTES: string[] = [
-  "Hari ini fokusmu bukan bikin desain cantik, tapi bikin alur yang masuk akal.",
-  "Desain mahal selalu punya alasan.",
-  "Kalau user bingung, bukan user-nya yang bodoh. Desainmu yang perlu diperjelas.",
-  "UI yang bagus terlihat rapi. UX yang bagus terasa mudah.",
-  "Konsistensi kecil setiap hari mengalahkan ledakan motivasi sesekali.",
+  "Hari ini fokus ke alur yang masuk akal dulu, cantiknya belakangan.",
+  "Kalau orang bingung, desainnya yang perlu diperjelas.",
+  "Tampilan yang bagus terlihat rapi. Pengalaman yang bagus terasa mudah.",
+  "Sedikit setiap hari lebih nempel daripada maraton sebulan sekali.",
+  "Sebelum menambah sesuatu, coba hapus sesuatu.",
 ];
