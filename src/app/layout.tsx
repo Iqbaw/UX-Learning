@@ -18,6 +18,8 @@ const description =
   "Kurikulum UI/UX 12 bulan dalam bahasa sehari-hari. Lihat contoh sebelum dan sesudah, coba langsung di browser, lalu uji pemahamanmu. Tanpa login.";
 
 export const metadata: Metadata = {
+  // Netlify mengisi URL dengan alamat utama situs saat build.
+  metadataBase: new URL(process.env.URL ?? "http://localhost:3000"),
   title,
   description,
   openGraph: { title, description, locale: "id_ID", type: "website" },
@@ -39,10 +41,9 @@ const boot = `(function(){var c=document.documentElement.classList;c.add('js');t
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id" className={poppins.variable} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: boot }} />
-      </head>
+      {/* Skrip tema sengaja di <body>: Netlify menyisipkan teks ke <head>, dan <head> buatan sendiri membuat hidrasi gagal. */}
       <body>
+        <script dangerouslySetInnerHTML={{ __html: boot }} />
         <AppProvider modules={getModuleMeta()}>
           <AppShell>{children}</AppShell>
         </AppProvider>
